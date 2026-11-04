@@ -1,0 +1,46 @@
+header{
+    background-color: rgb(109, 109, 235);
+    padding: 0em;
+    padding-top: 1.5%;
+}
+a{
+    margin-left: 10%;
+    margin-right: 75%;
+    color: white;
+    text-decoration: none;
+}
+header button{
+    padding: 0.3em;
+    margin-bottom: 0.5em;
+    background-color: rgb(255, 225, 0);
+    border: 0em;
+    transition: 150ms;
+}
+header button:hover{
+    cursor: pointer;
+    background-color: rgb(237, 210, 0);
+}
+
+nav ul{
+    text-align: right; 
+    list-style: none;
+    padding-top: 0.5em;
+    padding-bottom: 0%;
+    margin-top: 0em;
+    background-color: white;;
+}
+
+nav li{display: inline; margin-right: 1em;}
+
+li button{
+    background-color: white;
+    color: rgb(109, 109, 235);
+    border: 0em;
+    padding: 0.75em;
+    transition: 150ms;
+}
+li button:hover{
+    cursor: pointer;
+    background-color: lightgrey;
+    color: black;
+}
