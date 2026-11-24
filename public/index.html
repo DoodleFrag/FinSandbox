@@ -1,25 +1,139 @@
 <!DOCTYPE html>
-    <html lang="en">
-    <head> 
-        <meta charset="utf-8">
-        <title> FinSandbox </title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="css/index.css">
-    </head>
-    <body>
-        <header>
-            <a class="logo-text" href="index.html">FinSandbox</a>
-            <button>Login</button>
-            <nav>
-                <ul>
-                    <li><button>Accounts</button></li>
-                    <li><button>Loans</button></li>
-                    <li><button>Store</button></li>
-                </ul>
-            </nav>
-        </header>
-        <main>
-            <h1>Welcome to FinSandbox!</h1>
-        </main>
-    </body>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>FinSandbox: learn money by playing with time</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A free financial simulation. Save, spend, then fast-forward time to see what your choices do to your money.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo-text" href="index.html">FinSandbox</a>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                <li><a href="#how">How it works</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#plans">Plans</a></li>
+                <li><a href="login.html" class="btn">Log in</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="section-inner">
+                <div>
+                    <h1>Learn money by playing with time</h1>
+                    <p class="lead">Make spending and saving choices with virtual cash, then fast-forward months to see what they did to your balance. No real money, no real mistakes.</p>
+                    <div class="hero-actions">
+                        <a class="btn" href="dashboard.html">Try it free</a>
+                        <a class="btn btn-outline" href="signup.html">Create an account</a>
+                    </div>
+                    <p class="hero-note">Guests can play right away. An account saves your progress.</p>
+                </div>
+
+                <div class="demo" aria-labelledby="demo-title">
+                    <h2 id="demo-title">Try the fast-forward</h2>
+                    <p class="demo-setup">You start with $1,000, move $300 into savings at 4% a year, and spend $100.</p>
+                    <svg class="demo-chart" id="demo-chart" viewBox="0 0 320 140" role="img" aria-label="Net worth over time">
+                        <line class="axis" x1="20" y1="120" x2="305" y2="120"></line>
+                        <polyline class="line" id="demo-line" points=""></polyline>
+                        <circle class="dot" id="demo-dot" r="6" cx="20" cy="120"></circle>
+                    </svg>
+                    <dl class="demo-stats" aria-live="polite">
+                        <div><dt>Savings balance</dt><dd id="demo-savings">$300.00</dd></div>
+                        <div><dt>Interest earned</dt><dd id="demo-interest">$0.00</dd></div>
+                        <div><dt>Net worth</dt><dd id="demo-net">$900.00</dd></div>
+                    </dl>
+                    <div class="demo-buttons" role="group" aria-label="Months to advance">
+                        <button type="button" class="btn btn-dark" data-months="1" aria-pressed="false">1 month</button>
+                        <button type="button" class="btn btn-dark" data-months="6" aria-pressed="false">6 months</button>
+                        <button type="button" class="btn btn-dark" data-months="12" aria-pressed="true">12 months</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how">
+            <div class="section-inner">
+                <h2>One loop, repeated</h2>
+                <p class="lead">Every session follows the same four steps, so the effect of each choice is easy to see.</p>
+                <ol class="steps">
+                    <li><h3>Receive virtual money</h3><p>Start with a fictional balance in a checking account.</p></li>
+                    <li><h3>Save or spend</h3><p>Move cash into savings or buy something from the marketplace.</p></li>
+                    <li><h3>Advance time</h3><p>Press one button to jump a month ahead.</p></li>
+                    <li><h3>See the result</h3><p>Check your balances, history and chart.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="section-inner">
+                <h2>What you can do</h2>
+                <div class="feature-list">
+                    <div><h3>Checking and savings</h3><p>Two accounts with transfers between them.</p></div>
+                    <div><h3>A small marketplace</h3><p>Fictional purchases that take money out of your accounts.</p></div>
+                    <div><h3>Adjustable interest rate</h3><p>Change the savings rate and compare outcomes.</p></div>
+                    <div><h3>Transaction history</h3><p>Every deposit, transfer, purchase and interest payment in one list.</p></div>
+                    <div><h3>Balance chart</h3><p>Watch your net worth change month by month.</p></div>
+                    <div><h3>Exact calculations</h3><p>All figures come from tested code, not guesses.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="plans">
+            <div class="section-inner">
+                <h2>Free to start</h2>
+                <div class="plans">
+                    <div class="plan">
+                        <h3>Guest</h3>
+                        <p class="price">Free, no sign-up</p>
+                        <ul>
+                            <li>Full core simulation</li>
+                            <li>Progress is lost when you close the tab</li>
+                        </ul>
+                        <a class="btn btn-dark" href="dashboard.html">Try it free</a>
+                    </div>
+                    <div class="plan featured">
+                        <h3>Account</h3>
+                        <p class="price">Free</p>
+                        <ul>
+                            <li>Everything in Guest</li>
+                            <li>Your simulation is saved and waiting when you log back in</li>
+                        </ul>
+                        <a class="btn btn-dark" href="signup.html">Create an account</a>
+                    </div>
+                    <div class="plan">
+                        <h3>Premium</h3>
+                        <p class="price">Planned, not available yet</p>
+                        <ul>
+                            <li>Extra scenarios</li>
+                            <li>Multiple saved simulations</li>
+                            <li>Plain-language explanations of your results</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="soon">
+            <div class="section-inner">
+                <h2>Coming later</h2>
+                <p>Loans and investing are on the roadmap. We are starting with checking and savings so the basics are right first.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p class="disclaimer">FinSandbox is an educational simulation. It is not a bank or financial institution, it does not connect to real accounts, and all money in it is fictional.</p>
+        <p>FinSandbox &copy; 2026 &middot; <a href="login.html">Log in</a> &middot; <a href="signup.html">Sign up</a></p>
+    </footer>
+
+    <script src="js/index.js"></script>
+</body>
 </html>

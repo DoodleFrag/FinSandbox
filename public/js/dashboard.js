@@ -1,11 +1,19 @@
 // Guest mode: the whole simulation lives in memory and disappears on refresh.
 (function () {
     const E = window.FinEngine;
-    let state = E.createState();
+    // Storage adapter. Guests keep state in memory (lost on refresh).
+    // For logged-in users, add a second adapter that loads state from the server
+    // and sends actions (transfer, purchase, advance) instead of balances.
+    const guestStore = { mode: "guest", load: () => E.createState(), save: () => {} };
+    const store = guestStore;
+
+    let state = store.load();
     let chart = null;
+    let suggestMode = "income";
 
     const $ = (id) => document.getElementById(id);
     const money = E.formatMoney;
+    const dollars = (cents) => (cents / 100).toFixed(2);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function setStatus(text, isError) {
@@ -16,6 +24,7 @@
 
     function report(result) {
         setStatus(result.ok ? result.message : result.error, !result.ok);
+        store.save(state);
         render();
     }
 
@@ -40,6 +49,38 @@
             list.appendChild(li);
         });
     }
+
+    function buildPresets() {
+        E.RATE_PRESETS.forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn";
+            btn.textContent = p.label + " " + p.percent + "%";
+            btn.addEventListener("click", () => {
+                $("rate").value = p.percent;
+                report(E.setRate(state, p.percent));
+            });
+            $("presets").appendChild(btn);
+        });
+    }
+
+    function syncInputs() {
+        $("income").value = dollars(state.income);
+        $("groceries").value = dollars(state.groceries);
+        $("fixed").value = dollars(state.fixedCosts);
+        $("rate").value = state.ratePercent;
+        $("auto-groceries").checked = state.autoGroceries;
+    }
+
+function renderSuggestion() {
+    const rec = E.recommend(state, suggestMode);
+    $("sug-save").textContent = money(rec.save);
+    $("sug-keep").textContent = money(rec.keep);
+    $("sug-text").textContent = rec.text;
+    $("sug-apply").disabled = rec.transfer <= 0;
+    $("sug-apply").dataset.amount = rec.transfer;
+    document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === suggestMode)));
+}
 
     function renderHistory() {
         const body = $("history");
@@ -97,8 +138,10 @@
     function render() {
         $("month-label").textContent = "Month " + state.month;
         $("checking").textContent = money(state.checking);
+        $("checking").classList.toggle("overdrawn", state.checking < 0);
         $("savings").textContent = money(state.savings);
         $("net").textContent = money(E.netWorth(state));
+        renderSuggestion();
         renderHistory();
         renderChart();
     }
@@ -124,12 +167,29 @@
 
     $("reset").addEventListener("click", () => {
         if (!window.confirm("Start over? Your current simulation will be lost.")) return;
-        state = E.createState();
-        $("rate").value = state.ratePercent;
+        state = store.load();
+        syncInputs();
         setStatus("Fresh start. You have $1,000.00 in checking.");
         render();
     });
 
+    $("budget-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const vals = ["income", "groceries", "fixed"].map((id) => E.parseMoney($(id).value, true));
+        if (vals.includes(null)) return report({ ok: false, error: "Enter budget amounts like 1500 or 120.50 (0 is fine)." });
+        report(E.setBudget(state, vals[0], vals[1], vals[2], $("auto-groceries").checked));
+    });
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => { suggestMode = btn.dataset.mode; renderSuggestion(); });
+    });
+
+    $("sug-apply").addEventListener("click", () => {
+        report(E.transfer(state, "toSavings", Number($("sug-apply").dataset.amount)));
+    });
+
     buildShop();
+    buildPresets();
+    syncInputs();
     render();
 })();

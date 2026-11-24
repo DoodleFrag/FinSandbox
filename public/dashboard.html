@@ -39,7 +39,8 @@
                         <div class="net"><dt>Net worth</dt><dd id="net">$0.00</dd></div>
                     </dl>
                 </section>
-
+                
+                
                 <section aria-labelledby="move-h">
                     <h2 id="move-h">Move money</h2>
                     <form id="transfer-form" class="inline-form" novalidate>
@@ -57,16 +58,45 @@
                         <button class="btn btn-dark" type="submit">Move money</button>
                     </form>
                 </section>
+                <section aria-labelledby="budget-h">
+                    <h2 id="budget-h">Monthly budget</h2>
+                    <p class="hint">Income arrives and costs are paid automatically each time a month advances.</p>
+                    <form id="budget-form" class="inline-form" novalidate>
+                        <div class="field"><label for="income">Income ($)</label><input id="income" inputmode="decimal" autocomplete="off"></div>
+                        <div class="field"><label for="groceries">Groceries ($)</label><input id="groceries" inputmode="decimal" autocomplete="off"></div>
+                        <div class="field"><label for="fixed">Rent, phone, transit ($)</label><input id="fixed" inputmode="decimal" autocomplete="off"></div>
+                        <div class="check">
+                            <label><input type="checkbox" id="auto-groceries"> Pay groceries automatically each month</label>
+                        </div>
+                        <button class="btn btn-dark" type="submit">Save budget</button>
+                    </form>
+                </section>
+
+                <section aria-labelledby="sug-h">
+                    <h2 id="sug-h">Suggested savings</h2>
+                    <div class="mode-toggle" role="group" aria-label="Suggestion basis">
+                        <button type="button" class="btn" data-mode="income" aria-pressed="true">Based on income</button>
+                        <button type="button" class="btn" data-mode="balance" aria-pressed="false">Based on checking</button>
+                    </div>
+                    <dl class="suggest">
+                        <div><dt>Save</dt><dd id="sug-save">$0.00</dd></div>
+                        <div><dt>Keep in checking</dt><dd id="sug-keep">$0.00</dd></div>
+                    </dl>
+                    <p class="hint" id="sug-text"></p>
+                    <button class="btn btn-dark" type="button" id="sug-apply">Move suggested amount to savings</button>
+                    <p class="hint">A rule-of-thumb guideline, not financial advice.</p>
+                </section>
 
                 <section aria-labelledby="time-h">
                     <h2 id="time-h">Advance time</h2>
                     <form id="rate-form" class="inline-form" novalidate>
                         <div class="field">
                             <label for="rate">Savings interest (% a year)</label>
-                            <input id="rate" inputmode="decimal" value="4" autocomplete="off">
+                            <input id="rate" inputmode="decimal" autocomplete="off">
                         </div>
                         <button class="btn btn-dark" type="submit">Set rate</button>
                     </form>
+                    <div class="presets" id="presets" role="group" aria-label="Rate presets"></div>
                     <div class="advance-buttons">
                         <button class="btn" type="button" data-months="1">Advance one month</button>
                         <button class="btn" type="button" data-months="6">6 months</button>
