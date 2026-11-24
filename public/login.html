@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Log in | FinSandbox</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo-text" href="landing.html">FinSandbox</a>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                <li><a href="landing.html">Home</a></li>
+                <li><a href="signup.html" class="btn">Sign up</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="auth-page">
+        <div class="auth-card">
+            <h1>Log in</h1>
+            <p class="sub">Pick up your simulation where you left it.</p>
+
+            <div id="form-message" class="form-message" role="alert"></div>
+
+            <form id="login-form" novalidate>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" required>
+                    <p class="field-error" id="email-error"></p>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                    <p class="field-error" id="password-error"></p>
+                </div>
+                <button class="btn btn-dark" type="submit" id="submit-btn">Log in</button>
+            </form>
+
+            <p class="auth-alt">New here? <a href="signup.html">Create an account</a></p>
+            <p class="auth-alt"><a href="dashboard.html">Continue as a guest</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p class="disclaimer">FinSandbox is an educational simulation. It is not a bank or financial institution, and all money in it is fictional.</p>
+    </footer>
+
+    <script src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Guest simulation | FinSandbox</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="logo-text" href="landing.html">FinSandbox</a>
+        <nav class="site-nav" aria-label="Main">
+            <ul>
+                <li><a href="landing.html">Home</a></li>
+                <li><a href="login.html">Log in</a></li>
+                <li><a href="signup.html" class="btn">Sign up</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="guest-banner">
+        <p>You are playing as a guest. Your progress is lost if you refresh or close this tab. <a href="signup.html">Create an account</a> to save it.</p>
+    </div>
+
+    <main class="sim">
+        <p id="status" class="status" role="status" aria-live="polite">Move some money into savings, buy something, then advance time.</p>
+
+        <div class="sim-grid">
+            <div class="col">
+                <section aria-labelledby="acc-h">
+                    <h2 id="acc-h">Accounts <span class="month" id="month-label">Month 0</span></h2>
+                    <dl class="balances">
+                        <div><dt>Checking</dt><dd id="checking">$0.00</dd></div>
+                        <div><dt>Savings</dt><dd id="savings">$0.00</dd></div>
+                        <div class="net"><dt>Net worth</dt><dd id="net">$0.00</dd></div>
+                    </dl>
+                </section>
+
+                <section aria-labelledby="move-h">
+                    <h2 id="move-h">Move money</h2>
+                    <form id="transfer-form" class="inline-form" novalidate>
+                        <div class="field">
+                            <label for="amount">Amount ($)</label>
+                            <input id="amount" inputmode="decimal" autocomplete="off" placeholder="300.00">
+                        </div>
+                        <div class="field">
+                            <label for="direction">Direction</label>
+                            <select id="direction">
+                                <option value="toSavings">Checking to savings</option>
+                                <option value="toChecking">Savings to checking</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-dark" type="submit">Move money</button>
+                    </form>
+                </section>
+
+                <section aria-labelledby="time-h">
+                    <h2 id="time-h">Advance time</h2>
+                    <form id="rate-form" class="inline-form" novalidate>
+                        <div class="field">
+                            <label for="rate">Savings interest (% a year)</label>
+                            <input id="rate" inputmode="decimal" value="4" autocomplete="off">
+                        </div>
+                        <button class="btn btn-dark" type="submit">Set rate</button>
+                    </form>
+                    <div class="advance-buttons">
+                        <button class="btn" type="button" data-months="1">Advance one month</button>
+                        <button class="btn" type="button" data-months="6">6 months</button>
+                        <button class="btn" type="button" data-months="12">12 months</button>
+                    </div>
+                </section>
+
+                <section aria-labelledby="shop-h">
+                    <h2 id="shop-h">Marketplace</h2>
+                    <p class="hint">Purchases come out of checking.</p>
+                    <ul class="shop" id="shop"></ul>
+                </section>
+            </div>
+
+            <div class="col">
+                <section aria-labelledby="chart-h">
+                    <h2 id="chart-h">Balance over time</h2>
+                    <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Line chart of net worth and savings balance by month"></canvas></div>
+                    <p id="chart-fallback" class="hint" hidden>The chart library could not load. Balances above still update.</p>
+                </section>
+
+                <section aria-labelledby="hist-h">
+                    <h2 id="hist-h">Transaction history</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th scope="col">Month</th><th scope="col">What happened</th><th scope="col" class="num">Amount</th></tr></thead>
+                            <tbody id="history"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <button class="btn btn-dark reset" type="button" id="reset">Start over</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p class="disclaimer">FinSandbox is an educational simulation. It is not a bank or financial institution, and all money in it is fictional.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
