@@ -15,8 +15,7 @@
         { id: "concert",    name: "Concert ticket",     price: 8500 },
         { id: "headphones", name: "Headphones",         price: 12000 },
         { id: "sneakers",   name: "Sneakers",           price: 14000 },
-        { id: "trip",       name: "Weekend trip",       price: 25000 },
-        { id: "groceries", name: "Groceries",           price: 40000 }
+        { id: "trip",       name: "Weekend trip",       price: 25000 }
     ];
 
     // Approximate advertised Canadian savings rates (late 2026). Update as rates change.
