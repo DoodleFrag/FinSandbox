@@ -2,7 +2,7 @@
 (function () {
     const START_SAVINGS = 300;
     const OTHER_CASH = 600;          // $1000 - $300 saved - $100 spent
-    const MONTHLY_RATE = 0.04 / 12;
+    const MONTHLY_RATE = 0.025 / 12;
     const MAX_MONTHS = 12;
 
     const line = document.getElementById("demo-line");
