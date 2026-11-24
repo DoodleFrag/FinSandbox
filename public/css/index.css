@@ -1,46 +1,61 @@
-header{
-    background-color: rgb(109, 109, 235);
-    padding: 0em;
-    padding-top: 1.5%;
-}
-a{
-    margin-left: 10%;
-    margin-right: 75%;
-    color: white;
-    text-decoration: none;
-}
-header button{
-    padding: 0.3em;
-    margin-bottom: 0.5em;
-    background-color: rgb(255, 225, 0);
-    border: 0em;
-    transition: 150ms;
-}
-header button:hover{
-    cursor: pointer;
-    background-color: rgb(237, 210, 0);
-}
+/* Landing page only. Load after common.css */
+section { padding: 4rem 5%; }
+.section-inner { max-width: 1050px; margin: 0 auto; }
+.lead { color: var(--muted); max-width: 55ch; font-size: 1.1rem; }
 
-nav ul{
-    text-align: right; 
-    list-style: none;
-    padding-top: 0.5em;
-    padding-bottom: 0%;
-    margin-top: 0em;
-    background-color: white;;
-}
+/* Hero */
+.hero { background: var(--blue); color: white; padding-bottom: 5rem; }
+.hero .section-inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.hero .lead { color: rgb(240, 240, 255); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.hero-note { font-size: 0.9rem; margin-top: 1rem; color: rgb(225, 225, 250); }
 
-nav li{display: inline; margin-right: 1em;}
+/* Live mini demo */
+.demo { background: white; color: var(--ink); border-radius: 12px; padding: 1.25rem; }
+.demo h2 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+.demo-setup { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+.demo-chart { width: 100%; height: auto; display: block; background: var(--blue-tint); border-radius: 8px; }
+.demo-chart .axis { stroke: var(--line); stroke-width: 1; }
+.demo-chart .line { fill: none; stroke: var(--blue-dark); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.demo-chart .dot { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; }
+.demo-stats { display: flex; gap: 1.5rem; margin: 0.75rem 0; flex-wrap: wrap; }
+.demo-stats dt { font-size: 0.8rem; color: var(--muted); }
+.demo-stats dd { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.demo-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.demo-buttons button { flex: 1; }
+.demo-buttons button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: white; }
 
-li button{
-    background-color: white;
-    color: rgb(109, 109, 235);
-    border: 0em;
-    padding: 0.75em;
-    transition: 150ms;
+/* How it works: a real sequence, so numbered */
+.steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding: 0; margin: 2rem 0 0; }
+.steps li { counter-increment: step; border-top: 4px solid var(--yellow); padding-top: 0.75rem; }
+.steps li::before { content: counter(step); display: block; font-size: 2rem; font-weight: 700; color: var(--blue); }
+.steps h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+.steps p { color: var(--muted); font-size: 0.95rem; }
+
+/* Features */
+.features { background: var(--blue-tint); }
+.feature-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem 3rem; margin-top: 2rem; }
+.feature-list h3 { font-size: 1.1rem; margin-bottom: 0.25rem; }
+.feature-list p { color: var(--muted); margin: 0; }
+
+/* Plans */
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+.plan { border: 2px solid var(--line); border-radius: 10px; padding: 1.5rem; }
+.plan.featured { border-color: var(--blue); }
+.plan h3 { margin-bottom: 0.1em; }
+.plan .price { color: var(--muted); font-weight: 600; margin-bottom: 1rem; }
+.plan ul { padding-left: 1.2em; margin: 0 0 1.25rem; }
+.plan li { margin-bottom: 0.4em; }
+
+/* Coming soon */
+.soon { background: var(--yellow); }
+.soon p { margin: 0; max-width: 65ch; }
+
+@media (max-width: 800px) {
+    .hero .section-inner { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
 }
-li button:hover{
-    cursor: pointer;
-    background-color: lightgrey;
-    color: black;
+@media (max-width: 480px) {
+    .steps { grid-template-columns: 1fr; }
 }

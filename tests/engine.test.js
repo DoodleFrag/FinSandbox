@@ -101,4 +101,18 @@ E.advanceMonth(g);
 assert.strictEqual(g.checking, 88000);
 assert.strictEqual(E.monthlyCosts(g), 12000);
 
+// applyAction: the single entry point used by the browser and the server
+const x = E.createState();
+assert.strictEqual(E.applyAction(x, { type: "advance", months: 3 }).ok, true);
+assert.strictEqual(x.month, 3);
+assert.strictEqual(E.applyAction(x, { type: "advance", months: 0 }).ok, false);
+assert.strictEqual(E.applyAction(x, { type: "advance", months: 25 }).ok, false);
+assert.strictEqual(E.applyAction(x, { type: "advance", months: 1.5 }).ok, false);
+assert.strictEqual(E.applyAction(x, { type: "nope" }).ok, false);
+assert.strictEqual(E.applyAction(x, null).ok, false);
+assert.strictEqual(E.applyAction(x, { type: "transfer", direction: "toSavings", cents: 5000 }).ok, true);
+assert.strictEqual(E.applyAction(x, { type: "reset" }).ok, true);
+assert.strictEqual(x.month, 0);
+assert.strictEqual(x.checking, 100000);
+
 console.log("All engine tests passed.");

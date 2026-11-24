@@ -4,10 +4,39 @@
     // Storage adapter. Guests keep state in memory (lost on refresh).
     // For logged-in users, add a second adapter that loads state from the server
     // and sends actions (transfer, purchase, advance) instead of balances.
-    const guestStore = { mode: "guest", load: () => E.createState(), save: () => {} };
-    const store = guestStore;
+    const guestStore = {
+        mode: "guest",
+        load: () => E.createState(),
+        act: async (current, action) => ({ result: E.applyAction(current, action), state: current })
+    };
+    const accountStore = {
+        mode: "account",
+        async load() {
+            const res = await fetch("/api/state");
+            if (!res.ok) throw new Error("Could not load state");
+            return (await res.json()).state;
+        },
+        async act(current, action) {
+            try {
+                const res = await fetch("/api/action", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(action)
+                });
+                if (res.status === 401) {
+                    window.location.href = "login.html";
+                    return { result: { ok: false, error: "Your session expired. Please log in again." }, state: current };
+                }
+                const data = await res.json();
+                return { result: data.result || { ok: false, error: data.error || "Something went wrong." }, state: data.state || current };
+            } catch (err) {
+                return { result: { ok: false, error: "Could not reach the server." }, state: current };
+            }
+        }
+    };
 
-    let state = store.load();
+    let store = guestStore;
+    let state = E.createState();
     let chart = null;
     let suggestMode = "income";
 
@@ -24,7 +53,56 @@
 
     function report(result) {
         setStatus(result.ok ? result.message : result.error, !result.ok);
-        store.save(state);
+        render();
+    }
+
+    // Every user action goes through here, so guests and accounts share one code path.
+    async function run(action) {
+        const out = await store.act(state, action);
+        state = out.state;
+        report(out.result);
+        return out.result;
+    }
+
+    function showAccountUi(me) {
+        document.querySelector("#mode-banner p").textContent = "Signed in as " + me.name + ". Your simulation is saved automatically.";
+        const list = document.querySelector(".site-nav ul");
+        list.textContent = "";
+        const homeItem = document.createElement("li");
+        const home = document.createElement("a");
+        home.href = "index.html";
+        home.textContent = "Home";
+        homeItem.appendChild(home);
+        const outItem = document.createElement("li");
+        const logout = document.createElement("button");
+        logout.type = "button";
+        logout.className = "btn";
+        logout.textContent = "Log out";
+        logout.addEventListener("click", async () => {
+            await fetch("/api/logout", { method: "POST" }).catch(() => {});
+            window.location.href = "index.html";
+        });
+        outItem.appendChild(logout);
+        list.append(homeItem, outItem);
+    }
+
+    // Logged in? Use the account store. No session (or no server at all)? Stay a guest.
+    async function init() {
+        try {
+            const res = await fetch("/api/me");
+            if (res.ok) {
+                const me = await res.json();
+                store = accountStore;
+                state = await store.load();
+                showAccountUi(me);
+            }
+        } catch (err) {
+            store = guestStore;
+            state = guestStore.load();
+        }
+        buildShop();
+        buildPresets();
+        syncInputs();
         render();
     }
 
@@ -42,7 +120,7 @@
             btn.className = "btn btn-dark";
             btn.textContent = "Buy";
             btn.setAttribute("aria-label", "Buy " + item.name + " for " + money(item.price));
-            btn.addEventListener("click", () => report(E.purchase(state, item.id)));
+            btn.addEventListener("click", () => run({ type: "purchase", itemId: item.id }));
             const right = document.createElement("span");
             right.append(price, " ", btn);
             li.append(name, right);
@@ -58,7 +136,7 @@
             btn.textContent = p.label + " " + p.percent + "%";
             btn.addEventListener("click", () => {
                 $("rate").value = p.percent;
-                report(E.setRate(state, p.percent));
+                run({ type: "setRate", percent: p.percent });
             });
             $("presets").appendChild(btn);
         });
@@ -72,15 +150,15 @@
         $("auto-groceries").checked = state.autoGroceries;
     }
 
-function renderSuggestion() {
-    const rec = E.recommend(state, suggestMode);
-    $("sug-save").textContent = money(rec.save);
-    $("sug-keep").textContent = money(rec.keep);
-    $("sug-text").textContent = rec.text;
-    $("sug-apply").disabled = rec.transfer <= 0;
-    $("sug-apply").dataset.amount = rec.transfer;
-    document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === suggestMode)));
-}
+    function renderSuggestion() {
+        const rec = E.recommend(state, suggestMode);
+        $("sug-save").textContent = money(rec.save);
+        $("sug-keep").textContent = money(rec.keep);
+        $("sug-text").textContent = rec.text;
+        $("sug-apply").disabled = rec.transfer <= 0;
+        $("sug-apply").dataset.amount = rec.transfer;
+        document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === suggestMode)));
+    }
 
     function renderHistory() {
         const body = $("history");
@@ -146,50 +224,44 @@ function renderSuggestion() {
         renderChart();
     }
 
-    $("transfer-form").addEventListener("submit", (e) => {
+    $("transfer-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const cents = E.parseMoney($("amount").value);
         if (cents === null) return report({ ok: false, error: "Enter an amount like 300 or 25.50." });
-        const result = E.transfer(state, $("direction").value, cents);
+        const result = await run({ type: "transfer", direction: $("direction").value, cents });
         if (result.ok) $("amount").value = "";
-        report(result);
     });
 
     $("rate-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const text = $("rate").value.trim();
-        report(E.setRate(state, text === "" ? NaN : Number(text)));
+        run({ type: "setRate", percent: text === "" ? NaN : Number(text) });
     });
 
     document.querySelectorAll("[data-months]").forEach((btn) => {
-        btn.addEventListener("click", () => report(E.advanceMonths(state, Number(btn.dataset.months))));
-    });
-
-    $("reset").addEventListener("click", () => {
-        if (!window.confirm("Start over? Your current simulation will be lost.")) return;
-        state = store.load();
-        syncInputs();
-        setStatus("Fresh start. You have $1,000.00 in checking.");
-        render();
+        btn.addEventListener("click", () => run({ type: "advance", months: Number(btn.dataset.months) }));
     });
 
     $("budget-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const vals = ["income", "groceries", "fixed"].map((id) => E.parseMoney($(id).value, true));
         if (vals.includes(null)) return report({ ok: false, error: "Enter budget amounts like 1500 or 120.50 (0 is fine)." });
-        report(E.setBudget(state, vals[0], vals[1], vals[2], $("auto-groceries").checked));
+        run({ type: "setBudget", income: vals[0], groceries: vals[1], fixedCosts: vals[2], autoGroceries: $("auto-groceries").checked });
+    });
+
+    $("sug-apply").addEventListener("click", () => {
+        run({ type: "transfer", direction: "toSavings", cents: Number($("sug-apply").dataset.amount) });
+    });
+
+    $("reset").addEventListener("click", async () => {
+        if (!window.confirm("Start over? Your current simulation will be lost.")) return;
+        await run({ type: "reset" });
+        syncInputs();
     });
 
     document.querySelectorAll("[data-mode]").forEach((btn) => {
         btn.addEventListener("click", () => { suggestMode = btn.dataset.mode; renderSuggestion(); });
     });
 
-    $("sug-apply").addEventListener("click", () => {
-        report(E.transfer(state, "toSavings", Number($("sug-apply").dataset.amount)));
-    });
-
-    buildShop();
-    buildPresets();
-    syncInputs();
-    render();
+    init();
 })();

@@ -5,6 +5,7 @@
     const START_CHECKING = 100000; // $1,000.00
     const MAX_RATE = 15;           // percent per year
     const SAVE_SHARE = 0.2;        // 50/30/20 guideline: 20% of income to savings
+    const MAX_ADVANCE = 24;        // most months one action may advance
 
     const MARKETPLACE = [
         { id: "coffee",     name: "Coffee and a snack", price: 550 },
@@ -178,8 +179,29 @@
         state.series[state.series.length - 1] = { month: state.month, net: netWorth(state), savings: state.savings };
     }
 
+    // Applies one named action to a state. Used by the browser (guests) and the server (accounts),
+    // so both follow exactly the same rules.
+    function applyAction(state, action) {
+        const a = action || {};
+        switch (a.type) {
+            case "transfer": return transfer(state, a.direction, a.cents);
+            case "purchase": return purchase(state, a.itemId);
+            case "setRate": return setRate(state, a.percent);
+            case "setBudget": return setBudget(state, a.income, a.groceries, a.fixedCosts, a.autoGroceries);
+            case "advance":
+                if (!Number.isInteger(a.months) || a.months < 1 || a.months > MAX_ADVANCE) {
+                    return fail("Choose between 1 and " + MAX_ADVANCE + " months.");
+                }
+                return advanceMonths(state, a.months);
+            case "reset":
+                Object.assign(state, createState());
+                return ok("Fresh start. You have " + formatMoney(START_CHECKING) + " in checking.");
+            default: return fail("Unknown action.");
+        }
+    }
+
     const api = { MARKETPLACE, RATE_PRESETS, MAX_RATE, formatMoney, parseMoney, createState, netWorth, monthlyCosts,
-    transfer, purchase, setRate, setBudget, advanceMonth, advanceMonths, recommend };
+    transfer, purchase, setRate, setBudget, advanceMonth, advanceMonths, recommend, advanceMonths, recommend, applyAction };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     else root.FinEngine = api;
 })(this);
