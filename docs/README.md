@@ -4,7 +4,7 @@ Project for SOEN 287 a banking website that will allow you to emulate the differ
 ## The following HTML, CSS, and JS files are provided
 ---
 - Public
-    - `landing.html`
+    - `index.html`
     - `dashboard.html`
     - `login.html`
     - `signup.html`
@@ -12,11 +12,11 @@ Project for SOEN 287 a banking website that will allow you to emulate the differ
 - CSS
     - `auth.css`
     - `common.css`
-    - `landing.css`
+    - `index.css`
     - `dahsboard.css`
 
 - Javascript
-    - `landing.js`
+    - `index.js`
     - `dashboard.js`
     - `login.js`
     - `signup.js`
