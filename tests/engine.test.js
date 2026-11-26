@@ -115,4 +115,14 @@ assert.strictEqual(E.applyAction(x, { type: "reset" }).ok, true);
 assert.strictEqual(x.month, 0);
 assert.strictEqual(x.checking, 100000);
 
+// Saved accounts stay small: old history rows and chart points are dropped
+const big = E.createState();
+E.applyAction(big, { type: "setBudget", income: 150000, groceries: 12000, fixedCosts: 50000, autoGroceries: true });
+for (let i = 0; i < 40; i++) E.applyAction(big, { type: "advance", months: 24 }); // 960 months
+assert.ok(big.history.length <= 300);
+assert.ok(big.series.length <= 120);
+assert.strictEqual(big.series[big.series.length - 1].month, big.month);          // newest point kept
+assert.strictEqual(big.history[big.history.length - 1].month, big.month);        // newest rows kept
+assert.strictEqual(E.netWorth(big), big.checking + big.savings);                 // balances untouched
+
 console.log("All engine tests passed.");

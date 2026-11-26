@@ -6,6 +6,8 @@
     const MAX_RATE = 15;           // percent per year
     const SAVE_SHARE = 0.2;        // 50/30/20 guideline: 20% of income to savings
     const MAX_ADVANCE = 24;        // most months one action may advance
+    const MAX_HISTORY = 300;       // transaction rows kept per account
+    const MAX_SERIES = 120;        // chart points kept per account (10 years of months)
 
     const MARKETPLACE = [
         { id: "coffee",     name: "Coffee and a snack", price: 550 },
@@ -180,7 +182,7 @@
 
     // Applies one named action to a state. Used by the browser (guests) and the server (accounts),
     // so both follow exactly the same rules.
-    function applyAction(state, action) {
+    function runAction(state, action) {
         const a = action || {};
         switch (a.type) {
             case "transfer": return transfer(state, a.direction, a.cents);
@@ -199,8 +201,22 @@
         }
     }
 
+    // Keeps an account small: only the most recent rows and chart points are kept.
+    function trimState(state) {
+        if (state.history.length > MAX_HISTORY) state.history.splice(0, state.history.length - MAX_HISTORY);
+        if (state.series.length > MAX_SERIES) state.series.splice(0, state.series.length - MAX_SERIES);
+    }
+
+    // The one entry point used by the browser (guests) and the server (accounts).
+    function applyAction(state, action) {
+        const result = runAction(state, action);
+        trimState(state);
+        return result;
+    }
+
     const api = { MARKETPLACE, RATE_PRESETS, MAX_RATE, formatMoney, parseMoney, createState, netWorth, monthlyCosts,
     transfer, purchase, setRate, setBudget, advanceMonth, advanceMonths, recommend, advanceMonths, recommend, applyAction };
     if (typeof module !== "undefined" && module.exports) module.exports = api;
     else root.FinEngine = api;
+    
 })(this);
