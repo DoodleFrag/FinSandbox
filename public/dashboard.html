@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Guest simulation | FinSandbox</title>
+    <title>Simulation | FinSandbox</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,21 +26,58 @@
         <p>You are playing as a guest. Your progress is lost if you refresh or close this tab. <a href="signup.html">Create an account</a> to save it.</p>
     </div>
 
-    <main class="sim">
-        <p id="status" class="status" role="status" aria-live="polite">Move some money into savings, buy something, then advance time.</p>
+    <!-- Stays at the top of the screen while you scroll: balances, Advance, and the latest message. -->
+    <div class="statusbar">
+        <div class="statusbar-inner">
+            <span class="bar-month" id="month-label">Month 0</span>
+            <dl class="bar-stats">
+                <div><dt>Checking</dt><dd id="checking">$0.00</dd></div>
+                <div><dt>Savings</dt><dd id="savings">$0.00</dd></div>
+                <div class="net"><dt>Net worth</dt><dd id="net">$0.00</dd></div>
+            </dl>
+            <div class="bar-advance" role="group" aria-label="Advance time">
+                <button class="btn" type="button" data-months="1">Advance 1 month</button>
+                <button class="btn" type="button" data-months="6">6 months</button>
+                <button class="btn" type="button" data-months="12">12 months</button>
+            </div>
+            <p id="status" class="status" role="status" aria-live="polite">Set your monthly budget, move some money into savings, then advance time.</p>
+        </div>
+    </div>
 
+    <main class="sim">
         <div class="sim-grid">
             <div class="col">
-                <section aria-labelledby="acc-h">
-                    <h2 id="acc-h">Accounts <span class="month" id="month-label">Month 0</span></h2>
-                    <dl class="balances">
-                        <div><dt>Checking</dt><dd id="checking">$0.00</dd></div>
-                        <div><dt>Savings</dt><dd id="savings">$0.00</dd></div>
-                        <div class="net"><dt>Net worth</dt><dd id="net">$0.00</dd></div>
-                    </dl>
-                </section>
-                
-                
+                <!-- Closed by default. Add the attribute "open" to the tag to start it open. -->
+                <details class="setup">
+                    <summary>Setup: monthly budget and interest rate</summary>
+
+                    <div class="setup-block">
+                        <h3>Monthly budget</h3>
+                        <p class="hint">Income arrives and costs are paid automatically each time a month advances.</p>
+                        <form id="budget-form" class="inline-form" novalidate>
+                            <div class="field"><label for="income">Income ($)</label><input id="income" inputmode="decimal" autocomplete="off"></div>
+                            <div class="field"><label for="groceries">Groceries ($)</label><input id="groceries" inputmode="decimal" autocomplete="off"></div>
+                            <div class="field"><label for="fixed">Rent, phone, transit ($)</label><input id="fixed" inputmode="decimal" autocomplete="off"></div>
+                            <div class="check">
+                                <label><input type="checkbox" id="auto-groceries"> Pay groceries automatically each month</label>
+                            </div>
+                            <button class="btn btn-dark" type="submit">Save budget</button>
+                        </form>
+                    </div>
+
+                    <div class="setup-block">
+                        <h3>Savings interest</h3>
+                        <form id="rate-form" class="inline-form" novalidate>
+                            <div class="field">
+                                <label for="rate">Rate (% a year)</label>
+                                <input id="rate" inputmode="decimal" autocomplete="off">
+                            </div>
+                            <button class="btn btn-dark" type="submit">Set rate</button>
+                        </form>
+                        <div class="presets" id="presets" role="group" aria-label="Rate presets"></div>
+                    </div>
+                </details>
+
                 <section aria-labelledby="move-h">
                     <h2 id="move-h">Move money</h2>
                     <form id="transfer-form" class="inline-form" novalidate>
@@ -48,7 +85,7 @@
                             <label for="amount">Amount ($)</label>
                             <input id="amount" inputmode="decimal" autocomplete="off" placeholder="300.00">
                         </div>
-                        <div class="field">
+                        <div class="field field-wide">
                             <label for="direction">Direction</label>
                             <select id="direction">
                                 <option value="toSavings">Checking to savings</option>
@@ -58,20 +95,7 @@
                         <button class="btn btn-dark" type="submit">Move money</button>
                     </form>
                 </section>
-                <section aria-labelledby="budget-h">
-                    <h2 id="budget-h">Monthly budget</h2>
-                    <p class="hint">Income arrives and costs are paid automatically each time a month advances.</p>
-                    <form id="budget-form" class="inline-form" novalidate>
-                        <div class="field"><label for="income">Income ($)</label><input id="income" inputmode="decimal" autocomplete="off"></div>
-                        <div class="field"><label for="groceries">Groceries ($)</label><input id="groceries" inputmode="decimal" autocomplete="off"></div>
-                        <div class="field"><label for="fixed">Rent, phone, transit ($)</label><input id="fixed" inputmode="decimal" autocomplete="off"></div>
-                        <div class="check">
-                            <label><input type="checkbox" id="auto-groceries"> Pay groceries automatically each month</label>
-                        </div>
-                        <button class="btn btn-dark" type="submit">Save budget</button>
-                    </form>
-                </section>
-
+                
                 <section aria-labelledby="sug-h">
                     <h2 id="sug-h">Suggested savings</h2>
                     <div class="mode-toggle" role="group" aria-label="Suggestion basis">
@@ -85,23 +109,6 @@
                     <p class="hint" id="sug-text"></p>
                     <button class="btn btn-dark" type="button" id="sug-apply">Move suggested amount to savings</button>
                     <p class="hint">A rule-of-thumb guideline, not financial advice.</p>
-                </section>
-
-                <section aria-labelledby="time-h">
-                    <h2 id="time-h">Advance time</h2>
-                    <form id="rate-form" class="inline-form" novalidate>
-                        <div class="field">
-                            <label for="rate">Savings interest (% a year)</label>
-                            <input id="rate" inputmode="decimal" autocomplete="off">
-                        </div>
-                        <button class="btn btn-dark" type="submit">Set rate</button>
-                    </form>
-                    <div class="presets" id="presets" role="group" aria-label="Rate presets"></div>
-                    <div class="advance-buttons">
-                        <button class="btn" type="button" data-months="1">Advance one month</button>
-                        <button class="btn" type="button" data-months="6">6 months</button>
-                        <button class="btn" type="button" data-months="12">12 months</button>
-                    </div>
                 </section>
 
                 <section aria-labelledby="shop-h">

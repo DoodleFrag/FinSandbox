@@ -3,36 +3,48 @@
 .guest-banner p { margin: 0; font-size: 0.95rem; }
 .guest-banner a { color: var(--ink); font-weight: 600; }
 
+/* Sticky bar: month, balances, Advance buttons and the latest message */
+.statusbar { position: sticky; top: 0; z-index: 20; background: white; border-bottom: 3px solid var(--blue); box-shadow: 0 2px 8px rgba(29, 29, 58, 0.12); }
+.statusbar-inner { max-width: 1200px; margin: 0 auto; padding: 0.6rem 5%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+.bar-month { font-weight: 700; color: var(--blue-dark); background: var(--blue-tint); padding: 0.3em 0.8em; border-radius: 999px; white-space: nowrap; }
+.bar-stats { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; }
+.bar-stats dt { color: var(--muted); font-size: 0.75rem; line-height: 1.2; }
+.bar-stats dd { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.bar-stats .net dd { color: var(--blue-dark); }
+.bar-stats dd.overdrawn { color: var(--danger); }
+.bar-advance { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+.bar-advance .btn { padding: 0.45em 1em; }
+
 .sim { padding: 1.5rem 5% 3rem; max-width: 1200px; margin: 0 auto; }
-.status { min-height: 1.6em; padding: 0.6em 0.9em; background: var(--blue-tint); border-left: 4px solid var(--blue); border-radius: 4px; margin-bottom: 1.5rem; }
+.status { flex: 1 1 100%; margin: 0; min-height: 1.9em; padding: 0.3em 0.75em; font-size: 0.92rem; background: var(--blue-tint); border-left: 4px solid var(--blue); border-radius: 4px; }
 .status.error { background: #fdecea; border-left-color: var(--danger); color: var(--danger); }
 
 .sim-grid { display: grid; grid-template-columns: minmax(300px, 5fr) 7fr; gap: 2rem; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 1.5rem; }
 .col section { border-top: 3px solid var(--blue); padding-top: 0.75rem; }
-.col h2 { font-size: 1.15rem; display: flex; justify-content: space-between; align-items: baseline; }
-.month { font-size: 0.9rem; font-weight: 600; color: var(--blue-dark); }
+.col h2 { font-size: 1.15rem; }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.75rem; }
 
-.balances { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; margin: 0; }
-.balances dt { color: var(--muted); font-size: 0.85rem; }
-.balances dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
-.balances .net { grid-column: 1 / -1; background: var(--blue-tint); padding: 0.6rem 0.8rem; border-radius: 6px; }
-.balances .net dd { font-size: 2rem; color: var(--blue-dark); }
+/* Setup panel (collapsed by default) */
+.setup { border-top: 3px solid var(--blue); padding-top: 0.5rem; }
+.setup summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; padding: 0.25rem 0; }
+.setup[open] summary { margin-bottom: 0.5rem; }
+.setup-block { margin-top: 1rem; }
+.setup-block h3 { font-size: 1rem; margin-bottom: 0.25rem; }
 
 .inline-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; flex: 1 1 130px; }
+.field-wide { flex: 2 1 200px; }
 .field label { font-size: 0.85rem; font-weight: 600; }
 .field input, .field select { padding: 0.55em 0.65em; font: inherit; border: 2px solid var(--line); border-radius: 6px; background: white; width: 100%; }
 .field input:focus, .field select:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px var(--blue-tint); }
-.advance-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-.advance-buttons .btn:first-child { flex: 1 1 100%; }
-.advance-buttons .btn { flex: 1; }
 
-.shop { list-style: none; margin: 0; padding: 0; }
-.shop li { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+/* Marketplace: compact two-column grid */
+.shop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.shop li { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; }
+.shop li > span:last-child { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .shop .price { color: var(--muted); font-variant-numeric: tabular-nums; }
-.shop button { padding: 0.3em 0.9em; font-size: 0.9rem; }
+.shop button { padding: 0.25em 0.9em; font-size: 0.9rem; }
 
 .chart-wrap { position: relative; height: 280px; }
 
@@ -48,6 +60,12 @@ thead th { position: sticky; top: 0; background: var(--blue-tint); }
 @media (max-width: 860px) {
     .sim-grid { grid-template-columns: 1fr; }
 }
+/* On phones the bar would take too much of the screen, so it scrolls with the page. */
+@media (max-width: 700px) {
+    .statusbar { position: static; }
+    .bar-advance { margin-left: 0; width: 100%; flex-wrap: nowrap; }
+    .bar-advance .btn { flex: 1; padding: 0.4em 0.4em; font-size: 0.85rem; text-align: center; }
+}
 
 /* Budget, suggestion, presets */
 .mode-toggle { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
@@ -59,7 +77,6 @@ thead th { position: sticky; top: 0; background: var(--blue-tint); }
 .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
 .presets button { padding: 0.25em 0.8em; font-size: 0.85rem; background: var(--blue-tint); border-color: var(--line); }
 .presets button:hover { background: var(--line); border-color: var(--line); }
-.balances dd.overdrawn { color: var(--danger); }
 
 .check { flex: 1 1 100%; }
 .check label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; }
