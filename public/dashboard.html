@@ -33,6 +33,7 @@
             <dl class="bar-stats">
                 <div><dt>Checking</dt><dd id="checking">$0.00</dd></div>
                 <div><dt>Savings</dt><dd id="savings">$0.00</dd></div>
+                <div class="debt" id="debt-wrap" hidden><dt>Debt</dt><dd id="debt">$0.00</dd></div>
                 <div class="net"><dt>Net worth</dt><dd id="net">$0.00</dd></div>
             </dl>
             <div class="bar-advance" role="group" aria-label="Advance time">
@@ -110,7 +111,23 @@
                     <button class="btn btn-dark" type="button" id="sug-apply">Move suggested amount to savings</button>
                     <p class="hint">A rule-of-thumb guideline, not financial advice.</p>
                 </section>
-
+                <section aria-labelledby="loan-h">
+                    <h2 id="loan-h">Loans</h2>
+                    <p class="hint">Borrowed money arrives in checking and payments come out automatically each month. Total payments can use up to 35% of your income.</p>
+                    <form id="loan-form" class="inline-form" novalidate>
+                        <div class="field field-wide">
+                            <label for="loan-type">Loan type</label>
+                            <select id="loan-type"></select>
+                        </div>
+                        <div class="field">
+                            <label for="loan-amount">Amount ($)</label>
+                            <input id="loan-amount" inputmode="decimal" autocomplete="off" placeholder="2000">
+                        </div>
+                        <button class="btn btn-dark" type="submit">Borrow</button>
+                    </form>
+                    <p class="hint loan-quote" id="loan-quote" aria-live="polite"></p>
+                    <ul class="loans" id="loan-list"></ul>
+                </section>
                 <section aria-labelledby="shop-h">
                     <h2 id="shop-h">Marketplace</h2>
                     <p class="hint">Purchases come out of checking.</p>

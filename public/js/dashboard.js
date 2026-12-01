@@ -102,6 +102,7 @@
         }
         buildShop();
         buildPresets();
+        buildLoanTypes();
         syncInputs();
         render();
     }
@@ -213,6 +214,76 @@
         }
     }
 
+    function buildLoanTypes() {
+        E.LOAN_TYPES.forEach((t) => {
+            const opt = document.createElement("option");
+            opt.value = t.id;
+            opt.textContent = t.name + " · " + t.ratePercent + "%";
+            $("loan-type").appendChild(opt);
+        });
+    }
+
+    // Preview of what the loan in the form would cost, shown before borrowing.
+    function renderLoanQuote() {
+    const el = $("loan-quote");
+    const cents = E.parseMoney($("loan-amount").value);
+    const q = cents === null ? null : E.quoteLoan($("loan-type").value, cents);
+    el.textContent = q
+        ? "You would pay " + money(q.payment) + " a month for " + q.months + " months. Total interest: " + money(q.totalInterest) + "."
+        : "Enter an amount to see the monthly payment and total interest.";
+    }
+
+    function renderLoans() {
+        const debt = E.totalDebt(state);
+        $("debt-wrap").hidden = debt === 0;
+        $("debt").textContent = money(debt);
+
+        const list = $("loan-list");
+        list.textContent = "";
+        E.activeLoans(state).forEach((loan) => {
+            const li = document.createElement("li");
+            li.className = "loan";
+
+            const title = document.createElement("h3");
+            const name = document.createElement("span");
+            name.textContent = loan.name;
+            const bal = document.createElement("span");
+            bal.className = "loan-balance";
+            bal.textContent = money(loan.balance) + " owed";
+            title.append(name, bal);
+
+            const info = document.createElement("p");
+            const left = E.loanMonthsLeft(loan);
+            info.textContent = money(loan.payment) + " a month at " + loan.ratePercent + "% a year. " + left + (left === 1 ? " month" : " months") + " left.";
+
+            const actions = document.createElement("div");
+            actions.className = "loan-actions";
+            const input = document.createElement("input");
+            input.setAttribute("inputmode", "decimal");
+            input.setAttribute("autocomplete", "off");
+            input.placeholder = "Extra $";
+            input.setAttribute("aria-label", "Extra payment toward " + loan.name);
+            const extra = document.createElement("button");
+            extra.type = "button";
+            extra.className = "btn btn-dark";
+            extra.textContent = "Pay extra";
+            extra.addEventListener("click", () => {
+                const cents = E.parseMoney(input.value);
+                if (cents === null) return report({ ok: false, error: "Enter an extra payment like 50 or 120.50." });
+                run({ type: "extraPayment", loanId: loan.id, cents });
+            });
+            const payoff = document.createElement("button");
+            payoff.type = "button";
+            payoff.className = "btn";
+            payoff.textContent = "Pay off (" + money(loan.balance) + ")";
+            payoff.addEventListener("click", () => run({ type: "payOff", loanId: loan.id }));
+            actions.append(input, extra, payoff);
+
+            li.append(title, info, actions);
+            list.appendChild(li);
+        });
+    }
+
     function render() {
         $("month-label").textContent = "Month " + state.month;
         $("checking").textContent = money(state.checking);
@@ -221,7 +292,10 @@
         $("net").textContent = money(E.netWorth(state));
         renderSuggestion();
         renderHistory();
+        renderLoans();
+        renderLoanQuote();
         renderChart();
+        
     }
 
     $("transfer-form").addEventListener("submit", async (e) => {
@@ -262,6 +336,19 @@
     document.querySelectorAll("[data-mode]").forEach((btn) => {
         btn.addEventListener("click", () => { suggestMode = btn.dataset.mode; renderSuggestion(); });
     });
+
+    $("loan-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const cents = E.parseMoney($("loan-amount").value);
+    if (cents === null) return report({ ok: false, error: "Enter an amount like 2000 or 1500.50." });
+
+    const result = await run({ type: "borrow", loanType: $("loan-type").value, cents });
+    if (result.ok) $("loan-amount").value = "";
+    });
+
+    $("loan-amount").addEventListener("input", renderLoanQuote);
+    $("loan-type").addEventListener("change", renderLoanQuote);
 
     init();
 })();
